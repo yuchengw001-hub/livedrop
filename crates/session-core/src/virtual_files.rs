@@ -79,11 +79,11 @@ impl VirtualFiles {
         if e.directory {
             return Err("directory has no content stream".into());
         }
-        let deadline = Instant::now() + Duration::from_secs(3600);
+        let deadline = Instant::now() + Duration::from_secs(60);
         let mut state = self.state.lock().unwrap();
         loop {
             if !alive() {
-                return Err("session disconnected or sharing paused".into());
+                return Err("session disconnected, sharing paused, or drag ended".into());
             }
             match &*state {
                 State::Ready(root) => {
@@ -96,6 +96,8 @@ impl VirtualFiles {
                 _ => {}
             }
             if Instant::now() >= deadline {
+                drop(state);
+                self.cancel();
                 return Err("virtual file preparation timeout".into());
             }
             state = self
@@ -110,7 +112,11 @@ impl VirtualFiles {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::{fs, sync::mpsc, time::Instant};
+    use std::{
+        fs,
+        sync::{atomic::Ordering::SeqCst, mpsc},
+        time::Instant,
+    };
     fn metadata() -> Vec<Description> {
         vec![
             Description {
@@ -160,5 +166,31 @@ mod tests {
         assert!(changed.ready(root.clone()).is_err());
         assert!(!changed.is_ready());
         fs::remove_dir_all(root).unwrap();
+    }
+    #[test]
+    fn dead_drag_transaction_interrupts_pending_content_wait() {
+        let files = VirtualFiles::new(metadata()).unwrap();
+        let alive = Arc::new(AtomicBool::new(true));
+        let reader = files.clone();
+        let flag = alive.clone();
+        let (tx, rx) = mpsc::channel();
+        let (entered_tx, entered_rx) = mpsc::channel();
+        std::thread::spawn(move || {
+            let notified = AtomicBool::new(false);
+            tx.send(
+                reader
+                    .file(1, true, || {
+                        if !notified.swap(true, SeqCst) {
+                            let _ = entered_tx.send(());
+                        }
+                        flag.load(SeqCst)
+                    })
+                    .is_err(),
+            )
+            .unwrap()
+        });
+        entered_rx.recv_timeout(Duration::from_secs(1)).unwrap();
+        alive.store(false, SeqCst);
+        assert!(rx.recv_timeout(Duration::from_secs(1)).unwrap());
     }
 }

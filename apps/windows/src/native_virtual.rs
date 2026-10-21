@@ -130,6 +130,7 @@ impl IDataObject_Impl for Data_Impl {
                         && self.shared.allow_drag.load(SeqCst)
                         && self.shared.allow_input.load(SeqCst)
                         && !self.shared.locked.load(SeqCst)
+                        && self.shared.drag_transaction_alive(&self.id)
                 })
                 .map_err(|_| {
                     crate::diagnostics::trace("stream-failed", [f.lindex as u64, 0, 0]);
@@ -282,7 +283,11 @@ impl IDataObjectAsyncCapability_Impl for Data_Impl {
                 ))
                 .is_err()
             {
-                self.shared.cut.store(true, SeqCst);
+                self.files.cancel();
+                self.shared.drag_cancel_reason.store(9, SeqCst);
+                self.shared.drag_cancel.store(true, SeqCst);
+                self.shared
+                    .error("拖放完成回执排队失败；本次拖放已取消，连接保留");
             }
         }
         Ok(())

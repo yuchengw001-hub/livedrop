@@ -263,6 +263,9 @@ impl IDropTarget_Impl for EdgeTarget_Impl {
         {
             return Ok(());
         }
+        s.drag_phase_started
+            .store(crate::engine::ticks().max(1), SeqCst);
+        s.drag_cancel_reason.store(0, SeqCst);
         let result = (|| -> Result<()> {
             let paths = unsafe { source_paths(data.as_ref().ok_or("missing source object")?)? };
             let id = protocol::random_id()?;
@@ -278,7 +281,7 @@ impl IDropTarget_Impl for EdgeTarget_Impl {
             Ok(())
         })();
         if result.is_err() {
-            s.drag_phase.store(DRAG_IDLE, SeqCst);
+            s.set_drag_phase(DRAG_IDLE);
             s.view.lock().unwrap().drag_status =
                 "只接受普通本地文件/文件夹；无法读取拖动载荷".into();
         }
@@ -489,7 +492,13 @@ impl Source_Impl {
                 .is_err()
         {
             self.presented.store(false, SeqCst);
-            self.shared.cut.store(true, SeqCst);
+            self.shared.drag_cancel_reason.store(9, SeqCst);
+            if let Some(files) = &self.files {
+                files.cancel();
+            }
+            self.shared.drag_cancel.store(true, SeqCst);
+            self.shared
+                .error("原生拖放就绪通知排队失败；本次拖放已取消，连接保留");
             return false;
         }
         true
@@ -508,7 +517,10 @@ impl IDropSource_Impl for Source_Impl {
             );
         }
         let reason = if self.files.as_ref().is_some_and(|f| f.is_cancelled()) {
-            15
+            match self.shared.drag_cancel_reason.load(SeqCst) {
+                0 => 15,
+                reason => reason,
+            }
         } else if escape.as_bool() {
             1
         } else if !self.shared.connected.load(SeqCst) {
@@ -848,7 +860,9 @@ pub unsafe fn perform(
         } else {
             shared.remote_drag_down.load(SeqCst)
         };
-        if owner.is_null() || PostMessageW(owner, WM_MOUSEMOVE, down as usize, position as isize) == 0 {
+        if owner.is_null()
+            || PostMessageW(owner, WM_MOUSEMOVE, down as usize, position as isize) == 0
+        {
             return Err("cannot wake native drag input queue".into());
         }
         crate::diagnostics::trace("ole-start-wake", [job.local_pointer as u64, down as u64, 0]);
@@ -909,6 +923,11 @@ fn cancel_reason_text(reason: u8) -> &'static str {
         9 => "拖放命令队列不可用",
         14 => "目标窗口未接受复制，已安全取消",
         15 => "文件任务已取消",
+        16 => "拖放准备超时",
+        17 => "拖放交接超时",
+        18 => "拖放落点等待超时",
+        19 => "拖放返回等待超时",
+        20 => "目标复制完成回执超时",
         10 => "按键交接已结束",
         11 => "OLE捕获未就绪",
         12 => "按下交接前已松手",
@@ -1332,8 +1351,10 @@ mod tests {
             (*symbol).MaxNameLen = 700;
             let mut offset = 0;
             if SymFromAddr(process, *address, &mut offset, symbol) != 0 {
-                let name =
-                    std::slice::from_raw_parts((*symbol).Name.as_ptr() as *const u8, (*symbol).NameLen as usize);
+                let name = std::slice::from_raw_parts(
+                    (*symbol).Name.as_ptr() as *const u8,
+                    (*symbol).NameLen as usize,
+                );
                 eprintln!("stack {} + {offset:x}", String::from_utf8_lossy(name));
             } else {
                 eprintln!("stack {address:x}");
@@ -1891,4 +1912,3 @@ mod tests {
         }
     }
 }
-

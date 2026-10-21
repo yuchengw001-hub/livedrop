@@ -147,7 +147,10 @@ pub struct Shared {
     pub allow_drag: AtomicBool,
     pub peer_drag: AtomicBool,
     pub drag_phase: AtomicU8,
+    pub drag_phase_started: AtomicU64,
+    drag_transaction: Mutex<Option<String>>,
     pub drag_cancel: AtomicBool,
+    pub drag_cancel_reason: AtomicU8,
     pub remote_drag_down: AtomicBool,
     pub allow_input: AtomicBool,
     pub locked: AtomicBool,
@@ -179,7 +182,10 @@ impl Shared {
             allow_drag: AtomicBool::new(settings.allow_drag),
             peer_drag: AtomicBool::new(false),
             drag_phase: AtomicU8::new(protocol::DRAG_IDLE),
+            drag_phase_started: AtomicU64::new(0),
+            drag_transaction: Mutex::new(None),
             drag_cancel: AtomicBool::new(false),
+            drag_cancel_reason: AtomicU8::new(0),
             remote_drag_down: AtomicBool::new(false),
             allow_input: AtomicBool::new(settings.allow_input),
             locked: AtomicBool::new(false),
@@ -222,6 +228,26 @@ impl Shared {
         }
         self.mode.store(LOCAL, SeqCst);
         self.cooldown.store(ticks() + 120, Relaxed);
+    }
+    pub fn set_drag_phase(&self, phase: u8) {
+        self.drag_phase_started.store(
+            if phase == protocol::DRAG_IDLE {
+                0
+            } else {
+                ticks().max(1)
+            },
+            SeqCst,
+        );
+        self.drag_phase.store(phase, SeqCst);
+    }
+    fn clear_drag_transaction(&self, id: &str) {
+        let mut active = self.drag_transaction.lock().unwrap();
+        if active.as_deref() == Some(id) {
+            *active = None;
+        }
+    }
+    pub fn drag_transaction_alive(&self, id: &str) -> bool {
+        self.drag_transaction.lock().unwrap().as_deref() == Some(id)
     }
     pub fn status(&self, text: &str) {
         self.view.lock().unwrap().status = text.into();
@@ -330,7 +356,8 @@ impl Drop for Guard {
         self.shared.connecting.store(false, SeqCst);
         self.shared.peer_drag.store(false, SeqCst);
         self.shared.peer_file_clipboard.store(false, SeqCst);
-        self.shared.drag_phase.store(protocol::DRAG_IDLE, SeqCst);
+        self.shared.set_drag_phase(protocol::DRAG_IDLE);
+        *self.shared.drag_transaction.lock().unwrap() = None;
         self.shared.local();
         self.desktop.release_all();
         let mut view = self.shared.view.lock().unwrap();
@@ -371,6 +398,7 @@ struct Session {
     operation: &'static str,
     drag_virtual: Option<Arc<crate::virtual_files::VirtualFiles>>,
     drag_dropped: bool,
+    drag_dropped_at: Option<Instant>,
     return_after_drop: Option<Instant>,
     probe: Option<(u64, Instant)>,
     probe_next: u64,
@@ -412,6 +440,88 @@ struct Session {
     rate: usize,
     _guard: Guard,
 }
+const DRAG_PREPARING_LIMIT: Duration = Duration::from_secs(10);
+const DRAG_ARMING_LIMIT: Duration = Duration::from_secs(5);
+const DRAG_ACTIVE_LIMIT: Duration = Duration::from_secs(60);
+const DRAG_RETURN_LIMIT: Duration = Duration::from_secs(30);
+const DRAG_FINISH_LIMIT: Duration = Duration::from_secs(180);
+
+fn drag_deadline_reason(
+    phase: u8,
+    elapsed: Duration,
+    returning: Option<Duration>,
+    dropped: Option<Duration>,
+) -> Option<(u8, &'static str)> {
+    if returning.is_some_and(|age| age >= DRAG_RETURN_LIMIT) {
+        return Some((19, "拖放返回等待超时"));
+    }
+    if dropped.is_some_and(|age| age >= DRAG_FINISH_LIMIT) {
+        return Some((20, "目标复制完成回执超时"));
+    }
+    match phase {
+        protocol::DRAG_PREPARING if elapsed >= DRAG_PREPARING_LIMIT => Some((16, "拖放准备超时")),
+        protocol::DRAG_ARMING if elapsed >= DRAG_ARMING_LIMIT => Some((17, "拖放交接超时")),
+        protocol::DRAG_ACTIVE if elapsed >= DRAG_ACTIVE_LIMIT => Some((18, "拖放落点等待超时")),
+        _ => None,
+    }
+}
+
+#[cfg(test)]
+mod drag_deadline_tests {
+    use super::*;
+
+    #[test]
+    fn each_drag_stage_expires_at_its_own_limit() {
+        for (phase, limit, code) in [
+            (protocol::DRAG_PREPARING, DRAG_PREPARING_LIMIT, 16),
+            (protocol::DRAG_ARMING, DRAG_ARMING_LIMIT, 17),
+            (protocol::DRAG_ACTIVE, DRAG_ACTIVE_LIMIT, 18),
+        ] {
+            assert!(
+                drag_deadline_reason(phase, limit - Duration::from_millis(1), None, None).is_none()
+            );
+            assert_eq!(
+                drag_deadline_reason(phase, limit, None, None).unwrap().0,
+                code
+            );
+        }
+        assert!(drag_deadline_reason(protocol::DRAG_IDLE, DRAG_ACTIVE_LIMIT, None, None).is_none());
+        assert_eq!(
+            drag_deadline_reason(
+                protocol::DRAG_IDLE,
+                Duration::ZERO,
+                Some(DRAG_RETURN_LIMIT),
+                None
+            )
+            .unwrap()
+            .0,
+            19
+        );
+        assert_eq!(
+            drag_deadline_reason(
+                protocol::DRAG_IDLE,
+                Duration::ZERO,
+                None,
+                Some(DRAG_FINISH_LIMIT)
+            )
+            .unwrap()
+            .0,
+            20
+        );
+    }
+    #[test]
+    fn drag_identity_is_removed_after_cancellation() {
+        let shared = Shared::new(&Settings::default());
+        *shared.drag_transaction.lock().unwrap() = Some("first".into());
+        assert!(shared.drag_transaction_alive("first"));
+        assert!(!shared.drag_transaction_alive("other"));
+        shared.clear_drag_transaction("other");
+        assert!(shared.drag_transaction_alive("first"));
+        shared.clear_drag_transaction("first");
+        assert!(!shared.drag_transaction_alive("first"));
+    }
+}
+
 impl Session {
     fn new(
         link: Link,
@@ -436,6 +546,7 @@ impl Session {
             operation: "建立安全连接",
             drag_virtual: None,
             drag_dropped: false,
+            drag_dropped_at: None,
             return_after_drop: None,
             probe: None,
             probe_next: 1,
@@ -539,6 +650,9 @@ impl Session {
         })
     }
     fn cancel_drag(&mut self, s: &Shared) -> Result<()> {
+        self.cancel_drag_reason(s, "用户取消跨屏拖放")
+    }
+    fn cancel_drag_reason(&mut self, s: &Shared, reason: &str) -> Result<()> {
         crate::diagnostics::trace(
             "session-cancel-drag",
             [
@@ -553,6 +667,7 @@ impl Session {
             files.cancel();
         }
         self.drag_dropped = false;
+        self.drag_dropped_at = None;
         let ids: Vec<String> = [
             self.drag_out.take().map(|v| v.0),
             self.drag_in.take().map(|v| v.0),
@@ -561,15 +676,71 @@ impl Session {
         .flatten()
         .collect();
         self.drag_grant = None;
-        s.drag_phase.store(protocol::DRAG_IDLE, SeqCst);
+        s.set_drag_phase(protocol::DRAG_IDLE);
         s.drag_cancel.store(false, SeqCst);
         s.view.lock().unwrap().native_drags.clear();
         for id in ids {
+            s.clear_drag_transaction(&id);
             self.cancel(&id, s, false)?;
             self.link.send(Message::Cancel {
                 id,
-                reason: "用户取消跨屏拖放".into(),
+                reason: reason.into(),
             })?;
+        }
+        Ok(())
+    }
+    fn fail_transfer(&mut self, id: &str, reason: &str, s: &Shared, d: &dyn Desktop) -> Result<()> {
+        s.error(&format!("文件传输失败：{reason}；连接仍可使用"));
+        self.cancel(id, s, false)?;
+        s.progress(id, 0, &format!("失败：{reason}"));
+        if self.drag_out.as_ref().is_some_and(|v| v.0 == id)
+            || self.drag_in.as_ref().is_some_and(|v| v.0 == id)
+        {
+            self.cancel_drag_reason(s, reason)?;
+            self.local(s, d)?;
+        } else {
+            if self.file_clip_out.as_deref() == Some(id) {
+                self.file_clip_out = None;
+            }
+            if self.file_clip_in.as_ref().is_some_and(|v| v.0 == id) {
+                self.file_clip_in = None;
+                self.pending_file_clipboard = None;
+            }
+            self.link.send(Message::Cancel {
+                id: id.into(),
+                reason: reason.into(),
+            })?;
+        }
+        Ok(())
+    }
+    fn expire_drag(&mut self, s: &Shared, d: &dyn Desktop) -> Result<()> {
+        if !self.hello {
+            return Ok(());
+        }
+        let phase = s.drag_phase.load(SeqCst);
+        let started = s.drag_phase_started.load(SeqCst);
+        let returning = self.return_after_drop.map(|at| at.elapsed());
+        let dropped = self.drag_dropped_at.map(|at| at.elapsed());
+        let reason = drag_deadline_reason(
+            phase,
+            Duration::from_millis(ticks().saturating_sub(started)),
+            returning,
+            dropped,
+        )
+        .filter(|_| {
+            returning.is_some()
+                || dropped.is_some()
+                || (phase != protocol::DRAG_IDLE && started != 0)
+        });
+        if let Some((code, reason)) = reason {
+            crate::diagnostics::trace("drag-deadline", [code as u64, phase as u64, 0]);
+            s.drag_cancel_reason.store(code, SeqCst);
+            self.cancel_drag_reason(s, &format!("拖放超时[{code}]：{reason}"))?;
+            self.local(s, d)?;
+            s.error(&format!(
+                "{reason}（原因码 {code}）；已恢复本机控制，连接保留"
+            ));
+            s.view.lock().unwrap().drag_status = format!("{reason}；源文件保留");
         }
         Ok(())
     }
@@ -873,7 +1044,7 @@ impl Session {
                         y: (fraction as i64 * (self.local_screen.height - 1) as i64 / 65535) as i32,
                     })?;
                     if let Some(id) = drag {
-                        s.drag_phase.store(protocol::DRAG_ACTIVE, SeqCst);
+                        s.set_drag_phase(protocol::DRAG_ACTIVE);
                         s.remote_drag_down.store(true, SeqCst);
                         // The OLE IDropSource reads remote_drag_down and owns
                         // the drag. Injecting another left press into Explorer
@@ -917,7 +1088,7 @@ impl Session {
                         s.anchor_y.store(y, Relaxed);
                         s.mode.store(SENDING, SeqCst);
                         if self.drag_out.is_some() && !self.drag_dropped {
-                            s.drag_phase.store(protocol::DRAG_ACTIVE, SeqCst);
+                            s.set_drag_phase(protocol::DRAG_ACTIVE);
                             // A physical release while PENDING was not forwarded
                             // by the input hook. Replay that state after Grant,
                             // or the receiving native drag keeps holding forever.
@@ -1075,6 +1246,9 @@ impl Session {
                         true,
                     );
                     self.drag_in = Some((id.clone(), None));
+                    s.drag_cancel_reason.store(0, SeqCst);
+                    *s.drag_transaction.lock().unwrap() = Some(id.clone());
+                    s.set_drag_phase(protocol::DRAG_PREPARING);
                     self.drag_return_lease = return_lease;
                     self.drag_virtual = Some(files);
                     self.drag_dropped = false;
@@ -1087,7 +1261,8 @@ impl Session {
             Message::DragDropped { id } => {
                 if self.drag_out.as_ref().is_some_and(|v| v.0 == id) {
                     self.drag_dropped = true;
-                    s.drag_phase.store(protocol::DRAG_IDLE, SeqCst);
+                    self.drag_dropped_at = Some(Instant::now());
+                    s.set_drag_phase(protocol::DRAG_IDLE);
                     s.view.lock().unwrap().drag_status =
                         "目标已接受拖放，文件仍在后台传输；尚未完成".into();
                     if self.return_after_drop.is_some() {
@@ -1147,7 +1322,7 @@ impl Session {
                     if !d.can_switch_drag() || !settings.allow_drag || s.locked.load(SeqCst) {
                         self.cancel_drag(s)?;
                     } else {
-                        s.drag_phase.store(protocol::DRAG_ARMING, SeqCst);
+                        s.set_drag_phase(protocol::DRAG_ARMING);
                         d.cancel_source_drag()?;
                         if let Some(lease) = self.drag_return_lease {
                             if self.incoming_lease != Some(lease)
@@ -1159,7 +1334,7 @@ impl Session {
                             s.mode.store(LOCAL, SeqCst);
                             s.remote_drag_down.store(false, SeqCst);
                             d.release_all();
-                            s.drag_phase.store(protocol::DRAG_ACTIVE, SeqCst);
+                            s.set_drag_phase(protocol::DRAG_ACTIVE);
                             self.link.send(Message::DragReturn {
                                 id,
                                 lease,
@@ -1199,7 +1374,7 @@ impl Session {
                 self.outgoing_lease = None;
                 s.mode.store(LOCAL, SeqCst);
                 s.cooldown.store(ticks() + 120, Relaxed);
-                s.drag_phase.store(protocol::DRAG_ACTIVE, SeqCst);
+                s.set_drag_phase(protocol::DRAG_ACTIVE);
                 d.release_all();
                 d.warp(
                     self.local_screen.x
@@ -1233,9 +1408,11 @@ impl Session {
                     }
                     .into();
                     self.drag_out = None;
+                    s.clear_drag_transaction(&id);
                     self.drag_return_lease = None;
                     self.drag_dropped = false;
-                    s.drag_phase.store(protocol::DRAG_IDLE, SeqCst);
+                    self.drag_dropped_at = None;
+                    s.set_drag_phase(protocol::DRAG_IDLE);
                     let mut view = s.view.lock().unwrap();
                     if let Some(t) = view.transfers.iter_mut().find(|t| t.id == id) {
                         t.progress = if accepted { t.size } else { t.progress };
@@ -1328,10 +1505,11 @@ impl Session {
                 }
             }
             Message::Ack { id, offset } => {
-                if let Some(f) = self.outgoing.as_mut().filter(|f| f.offer.id == id) {
-                    if offset != f.offset || !f.waiting || f.finishing {
-                        return Err("unexpected file acknowledgement".into());
-                    }
+                if self.outgoing.as_ref().is_some_and(|f| {
+                    f.offer.id == id && (offset != f.offset || !f.waiting || f.finishing)
+                }) {
+                    self.fail_transfer(&id, "文件确认偏移不符或重复", s, d)?;
+                } else if let Some(f) = self.outgoing.as_mut().filter(|f| f.offer.id == id) {
                     f.waiting = false;
                     self.file_activity = Instant::now();
                     s.progress(&id, offset, "发送中");
@@ -1362,10 +1540,11 @@ impl Session {
                 if self.file_clip_out.as_ref() == Some(&id) {
                     self.file_clip_out = None;
                 }
-                if let Some(f) = self.outgoing.as_ref().filter(|f| f.offer.id == id) {
-                    if f.offset != f.offer.size || !f.waiting || !f.finishing {
-                        return Err("premature file completion".into());
-                    }
+                if self.outgoing.as_ref().is_some_and(|f| {
+                    f.offer.id == id && (f.offset != f.offer.size || !f.waiting || !f.finishing)
+                }) {
+                    self.fail_transfer(&id, "文件完成消息提前到达", s, d)?;
+                } else if let Some(f) = self.outgoing.as_ref().filter(|f| f.offer.id == id) {
                     s.progress(
                         &id,
                         f.offer.size,
@@ -1399,10 +1578,15 @@ impl Session {
                     }
                     self.drag_out = None;
                     self.drag_in = None;
+                    s.clear_drag_transaction(&id);
                     self.drag_dropped = false;
+                    self.drag_dropped_at = None;
                     self.drag_grant = None;
-                    s.drag_phase.store(protocol::DRAG_IDLE, SeqCst);
-                    s.view.lock().unwrap().drag_status = "拖放取消或准备失败，源文件保留".into();
+                    self.drag_return_lease = None;
+                    self.return_after_drop = None;
+                    s.set_drag_phase(protocol::DRAG_IDLE);
+                    s.view.lock().unwrap().drag_status =
+                        format!("对方取消拖放：{reason}；源文件保留");
                     self.local(s, d)?;
                 }
             }
@@ -1421,6 +1605,7 @@ impl Session {
             self.clip_sequence = d.clipboard_sequence();
             self.pending_clipboard = None;
         }
+        self.expire_drag(s, d)?;
         self.operation = "网络收发/协议解码";
         let messages = self.link.poll()?;
         if self.link.authenticated && !self.sent_hello {
@@ -1437,7 +1622,23 @@ impl Session {
         }
         self.rate += messages.len();
         if self.rate > 4000 {
-            return Err("message rate limit".into());
+            let id = self
+                .outgoing
+                .as_ref()
+                .map(|f| f.offer.id.clone())
+                .or_else(|| self.incoming.as_ref().map(|f| f.offer.id.clone()))
+                .or_else(|| self.pending_offer.as_ref().map(|f| f.id.clone()))
+                .or_else(|| self.drag_out.as_ref().map(|v| v.0.clone()))
+                .or_else(|| self.drag_in.as_ref().map(|v| v.0.clone()))
+                .or_else(|| self.file_clip_out.clone())
+                .or_else(|| self.file_clip_in.as_ref().map(|v| v.0.clone()));
+            if let Some(id) = id {
+                self.fail_transfer(&id, "消息速率超过每秒 4000 条", s, d)?;
+                self.rate = 0;
+                self.rate_start = Instant::now();
+            } else {
+                return Err("message rate limit without active file transfer".into());
+            }
         }
         for m in messages {
             self.message(m, s, d, settings)?;
@@ -1473,6 +1674,7 @@ impl Session {
             self.local(s, d)?;
         }
         if s.drag_cancel.swap(false, SeqCst)
+            || self.drag_virtual.as_ref().is_some_and(|v| v.is_cancelled())
             || (!consent && (self.drag_in.is_some() || self.drag_out.is_some()))
         {
             self.cancel_drag(s)?;
@@ -1529,7 +1731,7 @@ impl Session {
                             // returning the pointer must not cancel its copy.
                             self.return_after_drop = Some(Instant::now());
                             s.mode.store(LOCAL, SeqCst);
-                            s.drag_phase.store(protocol::DRAG_IDLE, SeqCst);
+                            s.set_drag_phase(protocol::DRAG_IDLE);
                             s.cooldown.store(ticks() + 120, Relaxed);
                             d.release_all();
                             let y = (s.remote_y.load(Relaxed) as i64
@@ -2150,6 +2352,8 @@ fn worker(
                             && protocol::hex(&id, 32)
                         {
                             active.drag_out = Some((id.clone(), right, fraction));
+                            s.drag_cancel_reason.store(0, SeqCst);
+                            *s.drag_transaction.lock().unwrap() = Some(id.clone());
                             active.drag_return_lease = if s.mode.load(SeqCst) == RECEIVING {
                                 active.incoming_lease
                             } else {
@@ -2191,7 +2395,7 @@ fn worker(
                             continue;
                         }
                     }
-                    s.drag_phase.store(protocol::DRAG_IDLE, SeqCst);
+                    s.set_drag_phase(protocol::DRAG_IDLE);
                     s.view.lock().unwrap().drag_status =
                         "拖放未开始：需双方授权、启用共享且没有其他发送任务".into();
                 }
@@ -2212,7 +2416,8 @@ fn worker(
                     if let Some(active) = session.as_mut() {
                         if active.drag_in.as_ref().is_some_and(|v| v.0 == id) {
                             active.drag_dropped = true;
-                            s.drag_phase.store(protocol::DRAG_IDLE, SeqCst);
+                            active.drag_dropped_at = Some(Instant::now());
+                            s.set_drag_phase(protocol::DRAG_IDLE);
                             let _ = active.link.send(Message::DragDropped { id });
                             s.view.lock().unwrap().drag_status =
                                 "文件夹已交给目标，文件后台填充中；请查看进度，未完成前不要使用"
@@ -2239,11 +2444,13 @@ fn worker(
                                 accepted,
                             });
                             active.drag_in = None;
+                            s.clear_drag_transaction(&id);
                             active.drag_virtual = None;
                             active.drag_dropped = false;
+                            active.drag_dropped_at = None;
                             active.drag_grant = None;
                             active.drag_return_lease = None;
-                            s.drag_phase.store(protocol::DRAG_IDLE, SeqCst);
+                            s.set_drag_phase(protocol::DRAG_IDLE);
                             s.view.lock().unwrap().drag_status = if accepted {
                                 "完成：Windows 目标复制成功，源文件保留"
                             } else {
