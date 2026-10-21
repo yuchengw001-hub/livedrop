@@ -466,62 +466,6 @@ fn drag_deadline_reason(
     }
 }
 
-#[cfg(test)]
-mod drag_deadline_tests {
-    use super::*;
-
-    #[test]
-    fn each_drag_stage_expires_at_its_own_limit() {
-        for (phase, limit, code) in [
-            (protocol::DRAG_PREPARING, DRAG_PREPARING_LIMIT, 16),
-            (protocol::DRAG_ARMING, DRAG_ARMING_LIMIT, 17),
-            (protocol::DRAG_ACTIVE, DRAG_ACTIVE_LIMIT, 18),
-        ] {
-            assert!(
-                drag_deadline_reason(phase, limit - Duration::from_millis(1), None, None).is_none()
-            );
-            assert_eq!(
-                drag_deadline_reason(phase, limit, None, None).unwrap().0,
-                code
-            );
-        }
-        assert!(drag_deadline_reason(protocol::DRAG_IDLE, DRAG_ACTIVE_LIMIT, None, None).is_none());
-        assert_eq!(
-            drag_deadline_reason(
-                protocol::DRAG_IDLE,
-                Duration::ZERO,
-                Some(DRAG_RETURN_LIMIT),
-                None
-            )
-            .unwrap()
-            .0,
-            19
-        );
-        assert_eq!(
-            drag_deadline_reason(
-                protocol::DRAG_IDLE,
-                Duration::ZERO,
-                None,
-                Some(DRAG_FINISH_LIMIT)
-            )
-            .unwrap()
-            .0,
-            20
-        );
-    }
-    #[test]
-    fn drag_identity_is_removed_after_cancellation() {
-        let shared = Shared::new(&Settings::default());
-        *shared.drag_transaction.lock().unwrap() = Some("first".into());
-        assert!(shared.drag_transaction_alive("first"));
-        assert!(!shared.drag_transaction_alive("other"));
-        shared.clear_drag_transaction("other");
-        assert!(shared.drag_transaction_alive("first"));
-        shared.clear_drag_transaction("first");
-        assert!(!shared.drag_transaction_alive("first"));
-    }
-}
-
 impl Session {
     fn new(
         link: Link,
@@ -2673,5 +2617,61 @@ fn worker(
             release_retry = Instant::now();
         }
         thread::sleep(Duration::from_millis(1));
+    }
+}
+
+#[cfg(test)]
+mod drag_deadline_tests {
+    use super::*;
+
+    #[test]
+    fn each_drag_stage_expires_at_its_own_limit() {
+        for (phase, limit, code) in [
+            (protocol::DRAG_PREPARING, DRAG_PREPARING_LIMIT, 16),
+            (protocol::DRAG_ARMING, DRAG_ARMING_LIMIT, 17),
+            (protocol::DRAG_ACTIVE, DRAG_ACTIVE_LIMIT, 18),
+        ] {
+            assert!(
+                drag_deadline_reason(phase, limit - Duration::from_millis(1), None, None).is_none()
+            );
+            assert_eq!(
+                drag_deadline_reason(phase, limit, None, None).unwrap().0,
+                code
+            );
+        }
+        assert!(drag_deadline_reason(protocol::DRAG_IDLE, DRAG_ACTIVE_LIMIT, None, None).is_none());
+        assert_eq!(
+            drag_deadline_reason(
+                protocol::DRAG_IDLE,
+                Duration::ZERO,
+                Some(DRAG_RETURN_LIMIT),
+                None
+            )
+            .unwrap()
+            .0,
+            19
+        );
+        assert_eq!(
+            drag_deadline_reason(
+                protocol::DRAG_IDLE,
+                Duration::ZERO,
+                None,
+                Some(DRAG_FINISH_LIMIT)
+            )
+            .unwrap()
+            .0,
+            20
+        );
+    }
+    #[test]
+    fn drag_identity_is_removed_after_cancellation() {
+        let shared = Shared::new(&Settings::default());
+        *shared.drag_transaction.lock().unwrap() = Some("first".into());
+        assert!(shared.drag_transaction_alive("first"));
+        assert!(!shared.drag_transaction_alive("other"));
+        shared.clear_drag_transaction("other");
+        assert!(shared.drag_transaction_alive("first"));
+        shared.clear_drag_transaction("first");
+        assert!(!shared.drag_transaction_alive("first"));
     }
 }
