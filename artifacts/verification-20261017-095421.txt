@@ -1,0 +1,36 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261017095421
+Username: PURE-20260604YP\CodexSandboxOffline
+RunAs User: PURE-20260604YP\CodexSandboxOffline
+Configuration Name: 
+Machine: PURE-20260604YP (Microsoft Windows NT 10.0.26200.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/verify.ps1
+Process ID: 31400
+PSVersion: 5.1.26100.8457
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.8457
+BuildVersion: 10.0.26100.8457
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is E:\Aengt\LiveDrop\artifacts\verification-20261017-095421.txt
+> cargo fmt --all -- --check
+
+> cargo clippy --workspace --all-targets --locked -- -D warnings
+
+> cargo test --workspace --locked
+
+> cargo build --workspace --locked
+
+> cargo run -p livedrop-probe --locked -- inspect
+
+> cargo run -p livedrop-probe --locked -- tls-self-test
+
+PASS: automatic checks complete. Native input and real-device checks are separate.
+**********************
+Windows PowerShell transcript end
+End time: 20261017095422
+**********************

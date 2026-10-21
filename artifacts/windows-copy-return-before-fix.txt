@@ -1,0 +1,27 @@
+**********************
+PowerShell transcript start
+Start time: 20261017182200
+Username: PURE-20260604YP\CodexSandboxOffline
+RunAs User: PURE-20260604YP\CodexSandboxOffline
+Configuration Name: 
+Machine: PURE-20260604YP (Microsoft Windows NT 10.0.26200.0)
+Host Application: C:\Users\Administrator\.cache\codex-runtimes\codex-primary-runtime\dependencies\native\powershell\pwsh.dll -NoProfile -Command try { [Console]::OutputEncoding=[System.Text.Encoding]::UTF8 } catch {}
+$engineProofPath = Join-Path (Get-Location) 'crates/session-core/src/engine.rs'; $fixedEngine = [IO.File]::ReadAllText($engineProofPath); $returnStart = $fixedEngine.IndexOf('                Hook::Return => {'); $returnEnd = $fixedEngine.IndexOf('                Hook::Begin { right, fraction } => {',$returnStart); if ($returnStart -lt 0 -or $returnEnd -le $returnStart) { throw 'Return proof block missing; no source modified.' }; $returnLegacy = "                Hook::Return => {`n                    s.local();`n                    self.local(s, d)?;`n                }`n"; Start-Transcript -Path 'artifacts/windows-copy-return-before-fix.txt'; try { [IO.File]::WriteAllText($engineProofPath,$fixedEngine.Substring(0,$returnStart)+$returnLegacy+$fixedEngine.Substring($returnEnd),[Text.UTF8Encoding]::new($false)); cargo test -p livedrop-session-core --test session --locked returning_mouse_immediately_after_drop_keeps_both_direction_copies_alive -- --nocapture; if ($LASTEXITCODE -eq 0) { throw 'Old immediate cancellation unexpectedly passed.' }; Write-Host 'Compare assertion: old return retires native peer before drop acknowledgment.' } finally { [IO.File]::WriteAllText($engineProofPath,$fixedEngine,[Text.UTF8Encoding]::new($false)); Stop-Transcript }
+Process ID: 38704
+PSVersion: 7.6.5
+PSEdition: Core
+GitCommitId: 7.6.5
+OS: Microsoft Windows 10.0.26200
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+Transcript started, output file is artifacts/windows-copy-return-before-fix.txt
+
+Compare assertion: old return retires native peer before drop acknowledgment.
+**********************
+PowerShell transcript end
+End time: 20261017182202
+**********************

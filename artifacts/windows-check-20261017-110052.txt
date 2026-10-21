@@ -1,0 +1,34 @@
+**********************
+PowerShell transcript start
+Start time: 20261017110053
+Username: PURE-20260604YP\Administrator
+RunAs User: PURE-20260604YP\Administrator
+Configuration Name: 
+Machine: PURE-20260604YP (Microsoft Windows NT 10.0.26200.0)
+Host Application: C:\Users\Administrator\.cache\codex-runtimes\codex-primary-runtime\dependencies\native\powershell\pwsh.dll -Command try { [Console]::OutputEncoding=[System.Text.Encoding]::UTF8 } catch {}
+& scripts/verify-windows.ps1
+Process ID: 45016
+PSVersion: 7.6.5
+PSEdition: Core
+GitCommitId: 7.6.5
+OS: Microsoft Windows 10.0.26200
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+Transcript started, output file is E:\Aengt\LiveDrop\artifacts\windows-check-20261017-110052.txt
+> cargo fmt --all -- --check
+
+> cargo clippy --workspace --all-targets --locked -- -D warnings
+
+> cargo test --workspace --locked
+
+> cargo build -p livedrop-windows --release --locked
+
+PASS: selected Windows checks complete. Separate physical two-PC acceptance is still required.
+**********************
+PowerShell transcript end
+End time: 20261017110059
+**********************

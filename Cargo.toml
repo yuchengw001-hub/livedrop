@@ -1,0 +1,9 @@
+[workspace]
+resolver = "2"
+members = ["crates/input-core", "crates/transport", "crates/session-core", "apps/probe", "apps/windows", "apps/macos/core-bridge"]
+
+[workspace.package]
+version = "0.0.1"
+edition = "2021"
+publish = false
+

@@ -1,0 +1,28 @@
+name: Rust checks
+on: [push, pull_request]
+jobs:
+  rust:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - run: cargo fmt --all -- --check
+      - if: runner.os == 'Windows'
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - if: runner.os == 'Windows'
+        run: cargo test --workspace --locked
+      - if: runner.os == 'Windows'
+        run: cargo build --workspace --locked
+      - if: runner.os == 'macOS'
+        run: cargo clippy --workspace --exclude livedrop-windows --all-targets --locked -- -D warnings
+      - if: runner.os == 'macOS'
+        run: cargo test --workspace --exclude livedrop-windows --locked
+      - if: runner.os == 'macOS'
+        run: cargo build --workspace --exclude livedrop-windows --locked
+      # CI cannot validate interactive desktops, TCC, hotkeys, or signing.

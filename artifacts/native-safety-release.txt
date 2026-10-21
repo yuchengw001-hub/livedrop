@@ -1,0 +1,25 @@
+**********************
+PowerShell transcript start
+Start time: 20261017095419
+Username: PURE-20260604YP\Administrator
+RunAs User: PURE-20260604YP\Administrator
+Configuration Name: 
+Machine: PURE-20260604YP (Microsoft Windows NT 10.0.26200.0)
+Host Application: C:\Users\Administrator\.cache\codex-runtimes\codex-primary-runtime\dependencies\native\powershell\pwsh.dll -Command try { [Console]::OutputEncoding=[System.Text.Encoding]::UTF8 } catch {}
+Start-Transcript -Path artifacts\native-safety-release.txt; try { 'TEST' | .\target\release\livedrop-probe.exe safety-test; if ($LASTEXITCODE -ne 0) { throw 'Native safety verification failed.' } } finally { Stop-Transcript }
+Process ID: 23388
+PSVersion: 7.6.5
+PSEdition: Core
+GitCommitId: 7.6.5
+OS: Microsoft Windows 10.0.26200
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+Transcript started, output file is artifacts\native-safety-release.txt
+**********************
+PowerShell transcript end
+End time: 20261017095420
+**********************

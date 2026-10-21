@@ -1,0 +1,10 @@
+[package]
+name = "livedrop-transport"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+rustls = { version = "=0.23.40", default-features = false, features = ["std", "ring"] }
+rcgen = { version = "=0.14.8", default-features = false, features = ["crypto", "ring"] }
+sha2 = "=0.10.9"

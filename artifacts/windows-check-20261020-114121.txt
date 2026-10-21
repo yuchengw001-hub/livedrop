@@ -1,0 +1,368 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261020114121
+Username: PURE-20260604YP\Administrator
+RunAs User: PURE-20260604YP\Administrator
+Configuration Name: 
+Machine: PURE-20260604YP (Microsoft Windows NT 10.0.26200.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/verify-windows.ps1 -Native -Gui
+Process ID: 37956
+PSVersion: 5.1.26100.8457
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.8457
+BuildVersion: 10.0.26100.8457
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is E:\Aengt\LiveDrop\artifacts\windows-check-20261020-114121.txt
+> cargo fmt --all -- --check
+> cargo clippy --workspace --all-targets --locked -- -D warnings
+    Checking livedrop-windows v0.2.10 (E:\Aengt\LiveDrop\apps\windows)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.53s
+> cargo test --workspace --locked
+   Compiling livedrop-windows v0.2.10 (E:\Aengt\LiveDrop\apps\windows)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.49s
+     Running unittests src\lib.rs (target\debug\deps\livedrop_input_core-49e2bf3aa0125711.exe)
+
+running 4 tests
+test tests::disconnect_releases_keys_and_mouse_once ... ok
+test tests::heartbeat_extends_deadline_and_released_key_stays_released ... ok
+test tests::maps_hidpi_edges_negative_origins_and_clamps ... ok
+test tests::timeout_and_revocation_fail_closed ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src\lib.rs (target\debug\deps\livedrop_macos_bridge-44ce86ca558abc3a.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src\main.rs (target\debug\deps\livedrop_probe-30b5d7b659ffbfc3.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\pairing_cli.rs (target\debug\deps\pairing_cli-cf604dd1d716d6e1.exe)
+
+running 4 tests
+test public_certificate_output_never_overwrites_existing_file ... ok
+test wrong_fingerprint_exits_before_listening ... ok
+test both_processes_must_confirm_peer_fingerprints ... ok
+test self_pairing_and_malformed_public_files_fail_before_confirmation ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running unittests src\lib.rs (target\debug\deps\livedrop_session_core-115299791a3d6671.exe)
+
+running 11 tests
+test diagnostics::tests::errors_do_not_echo_payload_or_path ... ok
+test bundle::tests::hostile_manifests_cancel_and_case_collisions_rejected ... ok
+test files::tests::traversal_and_windows_devices_rejected ... ok
+test protocol::tests::input_and_offer_bounds ... ok
+test protocol::tests::framing_rejects_hostile_lengths_and_unknown_fields ... ok
+test virtual_files::tests::metadata_is_immediate_ui_never_waits_and_cancel_wakes_async_reader ... ok
+test files::tests::corrupt_or_out_of_order_files_never_publish ... ok
+test files::tests::empty_file_is_verified_and_published ... ok
+test virtual_files::tests::verified_content_wakes_reader_and_changed_manifest_is_rejected ... ok
+test files::tests::resume_integrity_and_collision ... ok
+test bundle::tests::folder_roundtrip_keeps_empty_unicode_and_source_and_checks_hash ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests\session.rs (target\debug\deps\session-9eff61608944d7fc.exe)
+
+running 27 tests
+test local_latency_measurement ... ignored, Local loopback timing measurement, not physical two-PC latency acceptance
+test release_while_waiting_for_drag_grant_is_not_lost ... ok
+test encrypted_control_and_disconnect_release ... ok
+test disconnect_during_remote_folder_return_cancels_virtual_drop_and_keeps_source ... ok
+test return_handoff_released_before_priming_does_not_queue_native_drag ... ok
+test authenticated_folder_drag_prepares_real_tree_then_grants_input_and_preserves_source ... ok
+test controlled_peer_folder_returns_to_physical_mouse_without_reversing_input_lease ... ok
+test native_drag_needs_explicit_consent_and_cancel_does_not_create_a_drop ... ok
+test disabled_input_cannot_be_taken ... ok
+test multiple_files_transfer_while_input_remains_live ... ok
+test maximum_escaped_text_fits_bounded_protocol ... ok
+test revoking_trust_closes_and_prevents_reconnect ... ok
+test cancelling_file_clipboard_before_publication_does_not_replace_clipboard ... ok
+test clipboard_contention_retries_without_disconnecting_input ... ok
+test repeated_copy_same_text_is_delivered_again ... ok
+test file_clipboard_opt_in_and_new_local_content_are_respected ... ok
+test clipboard_unicode_no_loop_and_off_switch ... ok
+test file_clipboard_both_directions_verifies_folders_and_does_not_loop ... ok
+test cancelling_partial_transfer_preserves_resume_data ... ok
+test disconnected_file_resumes_and_verifies ... ok
+test occupied_listener_reports_system_error_and_recovers_without_repairing ... ok
+test fast_mouse_updates_keep_click_and_keyboard_order_and_report_rtt ... ok
+test failed_connection_leaves_retry_available_and_connects_when_peer_starts ... ok
+test ui_stall_returns_input_even_if_network_heartbeats_continue ... ok
+test delayed_drop_ack_keeps_local_control_until_explicit_cancel ... ok
+test simultaneous_connect_and_duplicate_connect_keep_one_authenticated_session ... ok
+test returning_mouse_immediately_after_drop_keeps_both_direction_copies_alive ... ok
+
+test result: ok. 26 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 4.60s
+
+     Running unittests src\lib.rs (target\debug\deps\livedrop_transport-6217d2e3c79c4259.exe)
+
+running 9 tests
+test tests::malformed_frames_fail_without_allocation ... ok
+test tests::pin_and_protocol_checked ... ok
+test tests::wrong_alpn_rejected_during_handshake ... ok
+test tests::trusted_mutual_tls ... ok
+test tests::unknown_server_rejected ... ok
+test tests::unknown_client_rejected ... ok
+test tests::client_without_certificate_rejected_by_mutual_tls ... ok
+test tests::stalled_peer_is_disconnected_by_deadline ... ok
+test tests::slow_drip_does_not_extend_exchange_deadline ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running unittests src\lib.rs (target\debug\deps\livedrop_windows-557a2d2f294e7db5.exe)
+
+running 17 tests
+test gui::tests::pairing_confirmation_keeps_ui_responsive_and_saves_only_on_yes ... ignored, Real pairing dialogs and DPAPI on a private window station; run explicitly outside sandbox
+test native::edge_tests::rearm_restores_hooks_without_revoking_session ... ignored, Installs and re-arms pass-through hooks on this test thread; no input injected
+test native_drag::tests::edge_hit_test_and_file_payload ... ignored, Real edge hit-test and OLE payload using a short-lived fixture window; no input injected
+test native_drag::tests::local_return_ole_loop_exits_on_release_and_cancel ... ignored, Real OLE loop on a short-lived owned target window; no system input injected
+test native_drag::tests::local_return_real_input_copies_through_shell ... ignored, Real OLE Shell folder copy without a second injected desktop mouse press
+test native_drag::tests::local_return_released_before_ole_still_copies_through_shell ... ignored, Release before first OLE callback; actual Shell copy, no synthetic press after release
+test native_drag::tests::shell_data_object_roundtrips_local_folder_payload ... ignored, Creates native Shell IDataObject on a real Windows user desktop
+test native_virtual::tests::metadata_precedes_content_and_async_streams_finish_or_cancel ... ignored, Native COM async Shell data object; run explicitly on Windows
+test native_virtual::tests::separate_process_shell_drop_waits_for_content_and_completes ... ignored, Separate-process Shell receiver, delayed verified content; no system input or user files
+test native_virtual::tests::shell_folder_drop_creates_directory_and_content ... ignored, Copies synthetic virtual folder through the real Windows Shell DropTarget
+test native::edge_tests::return_edge_waits_for_payload_only_for_consented_held_left_button ... ok
+test native::edge_tests::local_drag_does_not_inject_after_physical_release ... ok
+test native::edge_tests::held_return_moves_do_not_cancel_native_handoff ... ok
+test native::edge_tests::immediate_edge_fires_on_first_event_and_optional_dwell_is_preserved ... ok
+test native_drag::tests::release_before_feedback_resolves_target_before_dropping_without_new_press ... ok
+test storage::tests::legacy_edge_preference_is_distinguished_from_current_setting ... ok
+test storage::tests::dpapi_roundtrip_and_tamper_rejection ... ok
+
+test result: ok. 7 passed; 0 failed; 10 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src\main.rs (target\debug\deps\LiveDrop-39493842e9d0a5d5.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\clipboard_native.rs (target\debug\deps\clipboard_native-7e204afbe502c534.exe)
+
+running 1 test
+test isolated_native_clipboard_roundtrip ... ignored, Uses an isolated noninteractive window station clipboard; explicitly run outside sandbox
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\native_session.rs (target\debug\deps\native_session-3581be74221ce9af.exe)
+
+running 1 test
+test actual_tls_session_injects_f24_and_releases_after_disconnect ... ignored, Injects F24 through the actual authenticated Windows session; run explicitly on normal desktop
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests livedrop_input_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests livedrop_macos_bridge
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests livedrop_session_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests livedrop_transport
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests livedrop_windows
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+> cargo build -p livedrop-windows --release --locked
+   Compiling livedrop-windows v0.2.10 (E:\Aengt\LiveDrop\apps\windows)
+    Finished `release` profile [optimized] target(s) in 1.76s
+> cargo test -p livedrop-session-core --test session --locked -- --ignored --exact local_latency_measurement --nocapture
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+     Running tests\session.rs (target\debug\deps\session-a60dd45ddfb944b6.exe)
+
+running 1 test
+LOCAL LOOPBACK ONLY control grant: n=50 p50=2.246ms p95=3.762ms max=4.786ms; excludes physical hook, LAN and display
+LOCAL LOOPBACK ONLY mouse event delivery: n=50 p50=2.177ms p95=3.123ms max=3.168ms; excludes physical hook, LAN and display
+LOCAL scheduler sleep(1ms): p50=1.527ms p95=1.623ms; no global timer settings changed
+test local_latency_measurement ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 26 filtered out; finished in 0.42s
+
+> cargo test -p livedrop-windows --test native_session --locked -- --ignored --nocapture
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+     Running tests\native_session.rs (target\debug\deps\native_session-3581be74221ce9af.exe)
+
+running 1 test
+PASS actual Windows adapter: authenticated session -> native F24 down -> TCP EOF -> native F24 up
+test actual_tls_session_injects_f24_and_releases_after_disconnect ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+> cargo test -p livedrop-windows --test clipboard_native --locked -- --ignored --nocapture
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+     Running tests\clipboard_native.rs (target\debug\deps\clipboard_native-7e204afbe502c534.exe)
+
+running 1 test
+
+running 1 test
+PASS native Windows clipboard: isolated Unicode/emoji/empty text roundtrip; user clipboard untouched
+test isolated_native_clipboard_roundtrip ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+test isolated_native_clipboard_roundtrip ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+> cargo test -p livedrop-windows --lib --locked -- --ignored --exact native::edge_tests::rearm_restores_hooks_without_revoking_session --nocapture
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+     Running unittests src\lib.rs (target\debug\deps\livedrop_windows-557a2d2f294e7db5.exe)
+
+running 1 test
+test native::edge_tests::rearm_restores_hooks_without_revoking_session ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.00s
+
+> cargo test -p livedrop-windows --lib --locked -- --ignored --exact native_drag::tests::local_return_ole_loop_exits_on_release_and_cancel --nocapture
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+     Running unittests src\lib.rs (target\debug\deps\livedrop_windows-557a2d2f294e7db5.exe)
+
+running 1 test
+
+running 1 test
+test native_drag::tests::local_return_ole_loop_exits_on_release_and_cancel ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.97s
+
+test native_drag::tests::local_return_ole_loop_exits_on_release_and_cancel ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.99s
+
+> cargo test -p livedrop-windows --lib --locked -- --ignored --exact native_drag::tests::local_return_real_input_copies_through_shell --nocapture
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+     Running unittests src\lib.rs (target\debug\deps\livedrop_windows-557a2d2f294e7db5.exe)
+
+running 1 test
+
+running 1 test
+test native_drag::tests::local_return_real_input_copies_through_shell ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.21s
+
+test native_drag::tests::local_return_real_input_copies_through_shell ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.24s
+
+> cargo test -p livedrop-windows --lib --locked -- --ignored --exact native_drag::tests::local_return_released_before_ole_still_copies_through_shell --nocapture
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+     Running unittests src\lib.rs (target\debug\deps\livedrop_windows-557a2d2f294e7db5.exe)
+
+running 1 test
+
+running 1 test
+test native_drag::tests::local_return_released_before_ole_still_copies_through_shell ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.11s
+
+test native_drag::tests::local_return_released_before_ole_still_copies_through_shell ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.14s
+
+> cargo test -p livedrop-windows --lib --locked -- --ignored --exact native_drag::tests::edge_hit_test_and_file_payload --nocapture
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+     Running unittests src\lib.rs (target\debug\deps\livedrop_windows-557a2d2f294e7db5.exe)
+
+running 1 test
+
+running 1 test
+test native_drag::tests::edge_hit_test_and_file_payload ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.05s
+
+test native_drag::tests::edge_hit_test_and_file_payload ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.06s
+
+> cargo test -p livedrop-windows --lib --locked -- --ignored --exact native_virtual::tests::shell_folder_drop_creates_directory_and_content --nocapture
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+     Running unittests src\lib.rs (target\debug\deps\livedrop_windows-557a2d2f294e7db5.exe)
+
+running 1 test
+test native_virtual::tests::shell_folder_drop_creates_directory_and_content ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.10s
+
+> cargo test -p livedrop-windows --lib --locked -- --ignored --exact native_virtual::tests::metadata_precedes_content_and_async_streams_finish_or_cancel --nocapture
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+     Running unittests src\lib.rs (target\debug\deps\livedrop_windows-557a2d2f294e7db5.exe)
+
+running 1 test
+test native_virtual::tests::metadata_precedes_content_and_async_streams_finish_or_cancel ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.01s
+
+> cargo test -p livedrop-windows --lib --locked -- --ignored --exact native_virtual::tests::separate_process_shell_drop_waits_for_content_and_completes --nocapture
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+     Running unittests src\lib.rs (target\debug\deps\livedrop_windows-557a2d2f294e7db5.exe)
+
+running 1 test
+
+running 1 test
+test native_virtual::tests::separate_process_shell_drop_waits_for_content_and_completes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 1.00s
+
+test native_virtual::tests::separate_process_shell_drop_waits_for_content_and_completes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 1.03s
+
+> cargo test -p livedrop-windows --lib --locked -- --ignored --exact native_drag::tests::shell_data_object_roundtrips_local_folder_payload --nocapture
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+     Running unittests src\lib.rs (target\debug\deps\livedrop_windows-557a2d2f294e7db5.exe)
+
+running 1 test
+test native_drag::tests::shell_data_object_roundtrips_local_folder_payload ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.04s
+
+> cargo test -p livedrop-windows --lib --locked -- --ignored --exact gui::tests::pairing_confirmation_keeps_ui_responsive_and_saves_only_on_yes --nocapture
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+     Running unittests src\lib.rs (target\debug\deps\livedrop_windows-557a2d2f294e7db5.exe)
+
+running 1 test
+
+running 1 test
+test gui::tests::pairing_confirmation_keeps_ui_responsive_and_saves_only_on_yes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 2.30s
+
+test gui::tests::pairing_confirmation_keeps_ui_responsive_and_saves_only_on_yes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 2.33s
+
+PASS: selected Windows checks complete. Separate physical two-PC acceptance is still required.
+**********************
+Windows PowerShell transcript end
+End time: 20261020114137
+**********************

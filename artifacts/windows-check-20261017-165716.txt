@@ -1,0 +1,52 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261017165716
+Username: PURE-20260604YP\Administrator
+RunAs User: PURE-20260604YP\Administrator
+Configuration Name: 
+Machine: PURE-20260604YP (Microsoft Windows NT 10.0.26200.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/verify-windows.ps1 -Native
+Process ID: 40140
+PSVersion: 5.1.26100.8457
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.8457
+BuildVersion: 10.0.26100.8457
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is E:\Aengt\LiveDrop\artifacts\windows-check-20261017-165716.txt
+> cargo fmt --all -- --check
+> cargo clippy --workspace --all-targets --locked -- -D warnings
+    Checking livedrop-windows v0.2.9 (E:\Aengt\LiveDrop\apps\windows)
+error: this `if` statement can be collapsed
+   --> apps\windows\src\native_drag.rs:571:9
+    |
+571 | /         if self.shared.mode.load(SeqCst) == if self.local_pointer { LOCAL } else { RECEIVING } {
+572 | |             if !self.present() {
+573 | |                 let _ = self.cancel_reason.compare_exchange(0, 9, SeqCst, SeqCst);
+574 | |                 self.shared.drag_cancel.store(true, SeqCst);
+575 | |             }
+576 | |         }
+    | |_________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#collapsible_if
+    = note: `-D clippy::collapsible-if` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::collapsible_if)]`
+help: collapse nested if block
+    |
+571 ~         if self.shared.mode.load(SeqCst) == if self.local_pointer { LOCAL } else { RECEIVING }
+572 ~             && !self.present() {
+573 |                 let _ = self.cancel_reason.compare_exchange(0, 9, SeqCst, SeqCst);
+574 |                 self.shared.drag_cancel.store(true, SeqCst);
+575 ~             }
+    |
+System.Management.Automation.RemoteException
+error: could not compile `livedrop-windows` (lib) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `livedrop-windows` (lib test) due to 1 previous error
+**********************
+Windows PowerShell transcript end
+End time: 20261017165717
+**********************

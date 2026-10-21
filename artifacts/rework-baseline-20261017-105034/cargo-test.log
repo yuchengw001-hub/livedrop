@@ -1,0 +1,110 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+     Running unittests src\lib.rs (target\debug\deps\livedrop_input_core-49e2bf3aa0125711.exe)
+
+running 4 tests
+test tests::disconnect_releases_keys_and_mouse_once ... ok
+test tests::maps_hidpi_edges_negative_origins_and_clamps ... ok
+test tests::timeout_and_revocation_fail_closed ... ok
+test tests::heartbeat_extends_deadline_and_released_key_stays_released ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src\main.rs (target\debug\deps\livedrop_probe-30b5d7b659ffbfc3.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\pairing_cli.rs (target\debug\deps\pairing_cli-cf604dd1d716d6e1.exe)
+
+running 4 tests
+test public_certificate_output_never_overwrites_existing_file ... ok
+test wrong_fingerprint_exits_before_listening ... ok
+test both_processes_must_confirm_peer_fingerprints ... ok
+test self_pairing_and_malformed_public_files_fail_before_confirmation ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running unittests src\lib.rs (target\debug\deps\livedrop_transport-6217d2e3c79c4259.exe)
+
+running 9 tests
+test tests::malformed_frames_fail_without_allocation ... ok
+test tests::pin_and_protocol_checked ... ok
+test tests::wrong_alpn_rejected_during_handshake ... ok
+test tests::unknown_server_rejected ... ok
+test tests::unknown_client_rejected ... ok
+test tests::client_without_certificate_rejected_by_mutual_tls ... ok
+test tests::trusted_mutual_tls ... ok
+test tests::stalled_peer_is_disconnected_by_deadline ... ok
+test tests::slow_drip_does_not_extend_exchange_deadline ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running unittests src\lib.rs (target\debug\deps\livedrop_windows-b84d423942f51450.exe)
+
+running 7 tests
+test protocol::tests::input_and_offer_bounds ... ok
+test files::tests::traversal_and_windows_devices_rejected ... ok
+test protocol::tests::framing_rejects_hostile_lengths_and_unknown_fields ... ok
+test files::tests::corrupt_or_out_of_order_files_never_publish ... ok
+test files::tests::empty_file_is_verified_and_published ... ok
+test storage::tests::dpapi_roundtrip_and_tamper_rejection ... ok
+test files::tests::resume_integrity_and_collision ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src\main.rs (target\debug\deps\LiveDrop-f856970585fadce7.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\clipboard_native.rs (target\debug\deps\clipboard_native-3219232933dc8ca2.exe)
+
+running 1 test
+test isolated_native_clipboard_roundtrip ... ignored, Uses an isolated noninteractive window station clipboard; explicitly run outside sandbox
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\native_session.rs (target\debug\deps\native_session-2b4b7a41a50a0306.exe)
+
+running 1 test
+test actual_tls_session_injects_f24_and_releases_after_disconnect ... ignored, Injects F24 through the actual authenticated Windows session; run explicitly on normal desktop
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\session.rs (target\debug\deps\session-72da4723595e76b2.exe)
+
+running 11 tests
+test encrypted_control_and_disconnect_release ... ok
+test disabled_input_cannot_be_taken ... ok
+test maximum_escaped_text_fits_bounded_protocol ... ok
+test revoking_trust_closes_and_prevents_reconnect ... ok
+test multiple_files_transfer_while_input_remains_live ... ok
+test repeated_copy_same_text_is_delivered_again ... ok
+test clipboard_contention_retries_without_disconnecting_input ... ok
+test clipboard_unicode_no_loop_and_off_switch ... ok
+test ui_stall_returns_input_even_if_network_heartbeats_continue ... ok
+test disconnected_file_resumes_and_verifies ... ok
+test cancelling_partial_transfer_preserves_resume_data ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.47s
+
+   Doc-tests livedrop_input_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests livedrop_transport
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests livedrop_windows
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

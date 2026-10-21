@@ -1,0 +1,13 @@
+43 trace-start 4 0 0
+28537459 session-cancel-drag 0 0 0
+35465387 session-cancel-drag 0 0 0
+39705944 session-cancel-drag 3 0 0
+41035673 session-cancel-drag 3 0 0
+42394108 ole-enter 0 0 1
+42411086 payload-unpacked 1 0 0
+42411348 payload-verified 0 0 0
+44384221 session-cancel-drag 3 3 0
+45634784 session-cancel-drag 3 0 0
+86937138 ole-cancel 15 0 0
+86937330 ole-exit 262401 0 15
+86939661 target-finished 0 0 0

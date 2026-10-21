@@ -1,0 +1,27 @@
+**********************
+PowerShell transcript start
+Start time: 20261017165617
+Username: PURE-20260604YP\Administrator
+RunAs User: PURE-20260604YP\Administrator
+Configuration Name: 
+Machine: PURE-20260604YP (Microsoft Windows NT 10.0.26200.0)
+Host Application: C:\Users\Administrator\.cache\codex-runtimes\codex-primary-runtime\dependencies\native\powershell\pwsh.dll -Command try { [Console]::OutputEncoding=[System.Text.Encoding]::UTF8 } catch {}
+$regressionPath = Join-Path (Get-Location) 'apps/windows/src/native_drag.rs'; $fixedSource = [IO.File]::ReadAllText($regressionPath); $fixedGate = "if !self.feedback_seen.load(SeqCst) {`n            return HRESULT(0);`n        }"; $legacyGate = "if !self.down() {`n            self.cancel_reason.store(8, SeqCst);`n            return DRAGDROP_S_CANCEL;`n        }"; if (-not $fixedSource.Contains($fixedGate)) { throw 'Regression gate not found; source untouched.' }; $proofPath = Join-Path (Get-Location) 'artifacts/windows-early-release-before-fix.txt'; Start-Transcript -Path $proofPath; try { [IO.File]::WriteAllText($regressionPath,$fixedSource.Replace($fixedGate,$legacyGate),[Text.UTF8Encoding]::new($false)); cargo test -p livedrop-windows --lib --locked -- --ignored --exact native_drag::tests::local_return_released_before_ole_still_copies_through_shell --nocapture; $proofExit = $LASTEXITCODE; if ($proofExit -eq 0) { throw 'Legacy cancellation unexpectedly accepted; investigate regression fixture.' }; Write-Host 'EXPECTED FAILURE: legacy release-before-presentation cancellation reproduced.' } finally { [IO.File]::WriteAllText($regressionPath,$fixedSource,[Text.UTF8Encoding]::new($false)); Stop-Transcript }
+Process ID: 31452
+PSVersion: 7.6.5
+PSEdition: Core
+GitCommitId: 7.6.5
+OS: Microsoft Windows 10.0.26200
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+Transcript started, output file is E:\Aengt\LiveDrop\artifacts\windows-early-release-before-fix.txt
+
+EXPECTED FAILURE: legacy release-before-presentation cancellation reproduced.
+**********************
+PowerShell transcript end
+End time: 20261017165619
+**********************

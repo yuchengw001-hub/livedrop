@@ -1,0 +1,247 @@
+[
+  {
+    "path": "Cargo.toml",
+    "sha256": "4771F931DB205027446277174573BCA10D443CC5C7EA2B3F263A12F5DB5AAE6F",
+    "length": 182
+  },
+  {
+    "path": "Cargo.lock",
+    "sha256": "80B1407C03B52AA5C7E0DDC7A5F02A2953E0451AA96C7C144A734A6043155E8B",
+    "length": 17778
+  },
+  {
+    "path": "README.md",
+    "sha256": "E2E027F5BE7BCE67AC1BDE6484F9E87DF32DA91EE93EB7DEBBE3029F29E13362",
+    "length": 3076
+  },
+  {
+    "path": "技术选型.md",
+    "sha256": "410BF65594213DB637F857B370C6A11338F4CD8B81AF239E37BE2B8EB2BEEDC7",
+    "length": 3398
+  },
+  {
+    "path": "进度与决策.md",
+    "sha256": "275B26C59F64C30833D3B1438C7078FA63C244F9950BF9026CABFBA07C49A6D9",
+    "length": 1902
+  },
+  {
+    "path": "测试清单.md",
+    "sha256": "8B81BB4A9D31048DF4C7FCCB1D7FA6E3B16B7CDCF764B48667CCDF5C486C9871",
+    "length": 2365
+  },
+  {
+    "path": "SECURITY.md",
+    "sha256": "B68F43F862C185D694A7F7450CD22FD1F8F905ABA16D9F3C193AB0E08AE3BE19",
+    "length": 1636
+  },
+  {
+    "path": "apps\\probe\\Cargo.toml",
+    "sha256": "145555F1A1D6A6DF58AD4CACDB4D20F9F6E6EA340E1D22BD9651A39228B8A2D4",
+    "length": 488
+  },
+  {
+    "path": "apps\\probe\\src\\macos.rs",
+    "sha256": "B6FCD3CC69A357242BCE85A28B57BB5744AFA1004A3DC8E1CB86581BD125361C",
+    "length": 10505
+  },
+  {
+    "path": "apps\\probe\\src\\main.rs",
+    "sha256": "A15221FDDCCA08939BC640FC130FEA872E5605CB961A6E0FF813680451DB313C",
+    "length": 1237
+  },
+  {
+    "path": "apps\\probe\\src\\windows.rs",
+    "sha256": "9E28411B624E0CA867F832913970B977B1A2BA4170CAB9B52424EED3C309D913",
+    "length": 18429
+  },
+  {
+    "path": "apps\\probe\\tests\\pairing_cli.rs",
+    "sha256": "942625C910B2658D29B70E3C1B19C117768585EB6EF8F5432405A2C048495277",
+    "length": 5841
+  },
+  {
+    "path": "apps\\windows\\Cargo.toml",
+    "sha256": "AD87ECA67A7BA217AD5F1242FB115E5E151AF371A21DF22B83CD3C0FE2F689C4",
+    "length": 1029
+  },
+  {
+    "path": "apps\\windows\\src\\engine.rs",
+    "sha256": "BE0C583EC3EA65522421A9BB88DE20AAADB61C6D8B0F7DF13D307B051C9B1E0E",
+    "length": 45301
+  },
+  {
+    "path": "apps\\windows\\src\\files.rs",
+    "sha256": "FA13777331DC354E744D314B422EC78C986CDD36C8DB611AA8AC1511AB44F674",
+    "length": 12073
+  },
+  {
+    "path": "apps\\windows\\src\\gui.rs",
+    "sha256": "E39F03CDA221DA0061FE18F9CDCD4809CFF0EE5FE4FF698E49FC48A36EF82028",
+    "length": 29142
+  },
+  {
+    "path": "apps\\windows\\src\\lib.rs",
+    "sha256": "E96E35D7B6331F6DAC29BF18821C9D449CFCAE22FCDF677725A1E2B3F0F71AF6",
+    "length": 244
+  },
+  {
+    "path": "apps\\windows\\src\\link.rs",
+    "sha256": "82B1419BB52FFD7D861D09393051370BFA96329AA75537F4DC8A697A1383975A",
+    "length": 9681
+  },
+  {
+    "path": "apps\\windows\\src\\main.rs",
+    "sha256": "E5D8BA6E730B650D119CE5F59EB18045EA43AAE1DE9AA495FAFD57F4CC502C86",
+    "length": 1458
+  },
+  {
+    "path": "apps\\windows\\src\\native.rs",
+    "sha256": "45F3C8A66F22DAE47B350648AFEB2E96DE5D8A80DCCF3B4543D0DE2A78A61BDB",
+    "length": 20089
+  },
+  {
+    "path": "apps\\windows\\src\\protocol.rs",
+    "sha256": "4D7272F801BDF5715F60DDB9339B44287B526DD2BB8B70716A62B396E44B1480",
+    "length": 8055
+  },
+  {
+    "path": "apps\\windows\\src\\storage.rs",
+    "sha256": "91C21E8D1AC67267CD57F39C93828C66A434DF0D2455B6B782C1F481BF30D337",
+    "length": 5731
+  },
+  {
+    "path": "apps\\windows\\tests\\clipboard_native.rs",
+    "sha256": "6E1F76137066A0564721AAE69E5CE91C6CC0DDAC63B73F5467B070ADB2FF2BF7",
+    "length": 2918
+  },
+  {
+    "path": "apps\\windows\\tests\\native_session.rs",
+    "sha256": "D26C2CCEB583B0103F02AAF760228A93A9BF2DCFE5D2B4F5B125BEF53C80797C",
+    "length": 3898
+  },
+  {
+    "path": "apps\\windows\\tests\\session.rs",
+    "sha256": "D912A2A7B571B83CD54EF6047A203081B4350DE3BE0A1A332852AECE1D188DC0",
+    "length": 14041
+  },
+  {
+    "path": "crates\\input-core\\Cargo.toml",
+    "sha256": "73F434138C2A35D3FCBC84C04E59BBC8BE840CC87248AAB8AE27EB40EDDA5204",
+    "length": 115
+  },
+  {
+    "path": "crates\\input-core\\src\\lib.rs",
+    "sha256": "9B7CEBBA276392618930E450B203ABB98F1D78981D7712A50899A044C05A78C2",
+    "length": 6202
+  },
+  {
+    "path": "crates\\transport\\Cargo.toml",
+    "sha256": "05E5D62232ADABB70727466EC37093C230229B8D38AB2173716E4EBA24316713",
+    "length": 323
+  },
+  {
+    "path": "crates\\transport\\src\\lib.rs",
+    "sha256": "BFF0BE5396338EA16E3AF54A7C7345666F5E53FADC40FD400CA7CC8E74688732",
+    "length": 18660
+  },
+  {
+    "path": "scripts\\generate-notices.ps1",
+    "sha256": "521A0F09F856438D62677A05D277B1B5ECE68732C41D2E293AD84C143A1AC41D",
+    "length": 3148
+  },
+  {
+    "path": "scripts\\package-probe.ps1",
+    "sha256": "4B6FAFBBDCBCA27BC737451987B7A34EB72DBB048AA1C1A9882DDF59F0B1E6D6",
+    "length": 2411
+  },
+  {
+    "path": "scripts\\package-windows.ps1",
+    "sha256": "F7FC58C141A785487D688CFA3016633154CFE3E3172CF890C993F9D6BA44473F",
+    "length": 1665
+  },
+  {
+    "path": "scripts\\Run-Probe.cmd",
+    "sha256": "FF8F68DDB1EA807810AB25990BE1B49640D994C52CF226149C51AFF7611B99D8",
+    "length": 112
+  },
+  {
+    "path": "scripts\\run-probe.ps1",
+    "sha256": "48163611D8A5F3481156BFED68A540923C5F1B937607FE106CF8435DEB71510F",
+    "length": 1549
+  },
+  {
+    "path": "scripts\\verify-macos.sh",
+    "sha256": "F033009CBE438CC0DFD919DA8D8C7052775A2AD1064F7CB83E0286279D99571E",
+    "length": 2025
+  },
+  {
+    "path": "scripts\\verify-package.ps1",
+    "sha256": "E433725362066737B816F35DBCA45E978D21F8C306359038540E525992E70BB9",
+    "length": 2374
+  },
+  {
+    "path": "scripts\\verify-windows-package.ps1",
+    "sha256": "F1FE6F0AB9085D0ED46791DBFDBFC723B0B0C3C175BBD1D03AEDF25E0088E4B9",
+    "length": 3200
+  },
+  {
+    "path": "scripts\\verify-windows.ps1",
+    "sha256": "C3DB506D0764D543EA6F3B417FD99CFB32145FC36F335C418A6E1506065F00CE",
+    "length": 1205
+  },
+  {
+    "path": "scripts\\verify.ps1",
+    "sha256": "039B78460ABC44F87DCF4A58F6126CADD354A6B31B9D4D13ADEF58E5F1676CC8",
+    "length": 1050
+  },
+  {
+    "path": "docs\\implementation-plan.md",
+    "sha256": "D644761298D71EBCD46F0675D73A53F6E6C978B0C2DE79C841F9E64426995594",
+    "length": 3523
+  },
+  {
+    "path": "docs\\phase-0-report.md",
+    "sha256": "44B9D971684EFB121D1CCBE2788F87399F8869A0DB67F0923EA177E8810877D5",
+    "length": 10791
+  },
+  {
+    "path": "docs\\real-device-checklist.md",
+    "sha256": "F543646CB13FDDACE4DD99327CBABBF91EB18A95862A8AB6CDC1D966D88AB6E1",
+    "length": 6561
+  },
+  {
+    "path": "docs\\windows-development-report.md",
+    "sha256": "E7D06D5AED52EEC79B6DBA9851F6FD892808364EF2397C7E2E393479E91B5B49",
+    "length": 5681
+  },
+  {
+    "path": "docs\\windows-probe-guide.md",
+    "sha256": "8C1D3857383D2A777857980BC014167C02368270EF36F81D88823BF246803DDB",
+    "length": 2449
+  },
+  {
+    "path": "docs\\windows-release-notes.md",
+    "sha256": "B701DCC6D60839404BE955CEF1C976325C9B4AD89A1DDCA1341309664B5EC1F1",
+    "length": 1182
+  },
+  {
+    "path": "docs\\windows-user-guide.md",
+    "sha256": "CF6AEFFD9C9A286AF73A61D09521D9A2ED2491FF6F57FB2DA6CEF92A20775736",
+    "length": 5913
+  },
+  {
+    "path": "docs\\images\\windows-0.1.0.png",
+    "sha256": "63085932E78528BBDBFD3A86D04E69D6EBA986E34971622D00B4CE29D9E4E084",
+    "length": 170411
+  },
+  {
+    "path": ".cargo\\config.toml",
+    "sha256": "53329A3CE3B81A3BCB1C083A46A8D47A09A459B457C8F2F5441FD13D9445D8B3",
+    "length": 81
+  },
+  {
+    "path": ".github\\workflows\\check.yml",
+    "sha256": "A31E20246ED15A4A2BF1B7CDE2B1E44C419D2F845F419173C78C61540675D2C1",
+    "length": 1056
+  }
+]

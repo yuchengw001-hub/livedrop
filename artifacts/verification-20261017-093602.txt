@@ -1,0 +1,38 @@
+**********************
+PowerShell transcript start
+Start time: 20261017093602
+Username: PURE-20260604YP\CodexSandboxOffline
+RunAs User: PURE-20260604YP\CodexSandboxOffline
+Configuration Name: 
+Machine: PURE-20260604YP (Microsoft Windows NT 10.0.26200.0)
+Host Application: C:\Users\Administrator\.cache\codex-runtimes\codex-primary-runtime\dependencies\native\powershell\pwsh.dll -NoProfile -Command try { [Console]::OutputEncoding=[System.Text.Encoding]::UTF8 } catch {}
+cargo fmt --all; .\scripts\verify.ps1
+Process ID: 13712
+PSVersion: 7.6.5
+PSEdition: Core
+GitCommitId: 7.6.5
+OS: Microsoft Windows 10.0.26200
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+Transcript started, output file is E:\Aengt\LiveDrop\artifacts\verification-20261017-093602.txt
+> cargo fmt --all -- --check
+
+> cargo clippy --workspace --all-targets --locked -- -D warnings
+
+> cargo test --workspace --locked
+
+> cargo build --workspace --locked
+
+> cargo run -p livedrop-probe --locked -- inspect
+
+> cargo run -p livedrop-probe --locked -- tls-self-test
+
+PASS: automatic checks complete. Native input and real-device checks are separate.
+**********************
+PowerShell transcript end
+End time: 20261017093604
+**********************

@@ -1,0 +1,42 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261017115553
+Username: PURE-20260604YP\Administrator
+RunAs User: PURE-20260604YP\Administrator
+Configuration Name: 
+Machine: PURE-20260604YP (Microsoft Windows NT 10.0.26200.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/verify-windows.ps1 -Native
+Process ID: 36228
+PSVersion: 5.1.26100.8457
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.8457
+BuildVersion: 10.0.26100.8457
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is E:\Aengt\LiveDrop\artifacts\windows-check-20261017-115553.txt
+> cargo fmt --all -- --check
+
+> cargo clippy --workspace --all-targets --locked -- -D warnings
+
+> cargo test --workspace --locked
+
+> cargo build -p livedrop-windows --release --locked
+
+> cargo test -p livedrop-windows --test native_session --locked -- --ignored --nocapture
+
+> cargo test -p livedrop-windows --test clipboard_native --locked -- --ignored --nocapture
+
+> cargo test -p livedrop-windows --lib --locked -- --ignored --exact native_virtual::tests::metadata_precedes_content_and_async_streams_finish_or_cancel --nocapture
+
+> cargo test -p livedrop-windows --lib --locked -- --ignored --exact native_drag::tests::shell_data_object_roundtrips_local_folder_payload --nocapture
+
+> cargo test -p livedrop-windows --lib --locked -- --ignored --exact gui::tests::pairing_confirmation_keeps_ui_responsive_and_saves_only_on_yes --nocapture
+
+PASS: selected Windows checks complete. Separate physical two-PC acceptance is still required.
+**********************
+Windows PowerShell transcript end
+End time: 20261017115608
+**********************

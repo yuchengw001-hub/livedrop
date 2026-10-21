@@ -1,0 +1,45 @@
+**********************
+PowerShell transcript start
+Start time: 20261017111106
+Username: PURE-20260604YP\Administrator
+RunAs User: PURE-20260604YP\Administrator
+Configuration Name: 
+Machine: PURE-20260604YP (Microsoft Windows NT 10.0.26200.0)
+Host Application: C:\Users\Administrator\.cache\codex-runtimes\codex-primary-runtime\dependencies\native\powershell\pwsh.dll -Command try { [Console]::OutputEncoding=[System.Text.Encoding]::UTF8 } catch {}
+@'
+from pathlib import Path
+p=Path('scripts/verify-windows.ps1');s=p.read_text(encoding='utf-8-sig').replace('param([switch]$Native)','param([switch]$Native, [switch]$Gui)');needle='    foreach ($check in $checks) {';s=s.replace(needle,"    if ($Gui -or $Native) {\n        $checks += ,@('test','-p','livedrop-windows','--lib','--locked','--','--ignored','--exact','gui::tests::pairing_confirmation_keeps_ui_responsive_and_saves_only_on_yes','--nocapture')\n    }\n"+needle);p.write_text(s,encoding='utf-8-sig')
+p=Path('docs/windows-user-guide.md');s=p.read_text(encoding='utf-8').replace('Windows 0.1.1','Windows 0.1.2');s=s.replace('## 首次连接','## 从 0.1.0 / 0.1.1 升级\n\n旧版确认弹窗存在窗口消息处理问题。若已卡住，在对应电脑按 Ctrl+Shift+Esc，找到 LiveDrop 并结束任务；打不开时用 Ctrl+Alt+Delete 进入任务管理器。两台均关闭旧版后，完整解压 0.1.2 并运行新版。不要删除 `%LOCALAPPDATA%\\LiveDrop`：同一 Windows 用户会沿用原身份与已保存信任。失败时可能尚未保存对方，需重新核对确认。\n\n## 首次连接',1);p.write_text(s,encoding='utf-8')
+p=Path('docs/windows-release-notes.md');s=p.read_text(encoding='utf-8');s=s.replace('Windows 0.1.1','Windows 0.1.2',1);s=s.replace('本版简化界面：','本版修复配对确认弹窗期间界面状态被占用、默认 Windows 消息被丢弃的问题。确认弹窗、文件接收确认和选文件窗口移到主消息分发之后执行，模态期间继续处理正常消息；确认前临时暂停输入，只有明确选择“是”且配置保存成功才提交设备信任。新增隔离桌面的真实确认弹窗回归测试，验证是/否、主窗口消息响应、保存边界与关闭。未用用户实际设备自动确认信任。\n\n沿用 0.1.1 的简化界面：',1);p.write_text(s,encoding='utf-8')
+p=Path('README.md');s=p.read_text(encoding='utf-8').replace('LiveDrop Windows 0.1.1','LiveDrop Windows 0.1.2').replace('artifacts/LiveDrop-Windows-0.1.1.zip','artifacts/LiveDrop-Windows-0.1.2.zip');s=s.replace('## 直接运行','0.1.2 修复旧版配对确认弹窗卡住问题。旧版卡住时，先在对应电脑用任务管理器结束 LiveDrop，再在两端换用新版；保留现有配置。详见 [修复记录](docs/windows-pairing-0.1.2-report.md)。\n\n## 直接运行',1);p.write_text(s,encoding='utf-8')
+'@ | & 'C:\Users\Administrator\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe' -
+& scripts/verify-windows.ps1 -Gui
+& scripts/package-windows.ps1
+& scripts/verify-windows-package.ps1
+Process ID: 46792
+PSVersion: 7.6.5
+PSEdition: Core
+GitCommitId: 7.6.5
+OS: Microsoft Windows 10.0.26200
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+Transcript started, output file is E:\Aengt\LiveDrop\artifacts\windows-check-20261017-111106.txt
+> cargo fmt --all -- --check
+
+> cargo clippy --workspace --all-targets --locked -- -D warnings
+
+> cargo test --workspace --locked
+
+> cargo build -p livedrop-windows --release --locked
+
+> cargo test -p livedrop-windows --lib --locked -- --ignored --exact gui::tests::pairing_confirmation_keeps_ui_responsive_and_saves_only_on_yes --nocapture
+
+PASS: selected Windows checks complete. Separate physical two-PC acceptance is still required.
+**********************
+PowerShell transcript end
+End time: 20261017111118
+**********************
